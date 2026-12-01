@@ -1,19 +1,25 @@
-class GroupsModel {
+/// Represents a student group stored in `public.groups`.
+class GroupModel {
   final int id;
   final String name;
-  final DateTime createdAt;
+  final String? teacherId;
+  final DateTime? createdAt;
 
-  GroupsModel({
+  GroupModel({
     required this.id,
     required this.name,
-    required this.createdAt,
+    this.teacherId,
+    this.createdAt,
   });
 
-  factory GroupsModel.fromJson(Map<String, dynamic> json) {
-    return GroupsModel(
-      id: json['id'],
-      name: json['name'],
-      createdAt: DateTime.parse(json['created_at']),
+  factory GroupModel.fromJson(Map<String, dynamic> json) {
+    return GroupModel(
+      id: (json['id'] as num).toInt(),
+      name: json['name']?.toString() ?? '',
+      teacherId: json['teacher_id']?.toString(),
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'].toString())
+          : null,
     );
   }
 
@@ -21,7 +27,8 @@ class GroupsModel {
     return {
       'id': id,
       'name': name,
-      'created_at': createdAt.toIso8601String(),
+      if (teacherId != null) 'teacher_id': teacherId,
+      if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
     };
   }
 }

@@ -1,38 +1,46 @@
+/// Represents a student stored in `public.students`.
 class StudentModel {
   final int id;
   final String name;
   final String? mobile;
   final String? location;
   final int groupId;
+  final String? teacherId;
   final DateTime? createdAt;
+
   StudentModel({
     required this.id,
     required this.name,
     this.mobile,
     this.location,
     required this.groupId,
+    this.teacherId,
     this.createdAt,
   });
+
   factory StudentModel.fromJson(Map<String, dynamic> json) {
     return StudentModel(
-      id: json['id'],
-      name: json['name'],
-      mobile: json['phone'],
-      location: json['location'],
-      groupId: json['group_id'],
+      id: (json['id'] as num).toInt(),
+      name: json['name']?.toString() ?? '',
+      mobile: json['phone']?.toString(),
+      location: json['location']?.toString(),
+      groupId: (json['group_id'] as num).toInt(),
+      teacherId: json['teacher_id']?.toString(),
       createdAt: json['created_at'] != null
-          ? DateTime.parse(json['created_at'])
+          ? DateTime.tryParse(json['created_at'].toString())
           : null,
     );
   }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'name': name,
-      'mobile': mobile,
+      'phone': mobile,
       'location': location,
       'group_id': groupId,
-      'created_at': createdAt?.toIso8601String(),
+      if (teacherId != null) 'teacher_id': teacherId,
+      if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
     };
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sajilni/model/student_data_model.dart';
+import 'package:sajilni/model/student_model.dart';
 import 'package:sajilni/theme/app_colors.dart';
 import 'package:sajilni/widgets/glass_card.dart';
 import 'package:sajilni/widgets/toggle_chip.dart';
@@ -8,11 +8,17 @@ class StudentAttendanceCard extends StatelessWidget {
   const StudentAttendanceCard({
     super.key,
     required this.student,
-    required this.onChanged,
+    required this.isPresent,
+    required this.isHomeworkDone,
+    required this.onPresenceChanged,
+    required this.onHomeworkChanged,
   });
 
-  final StudentData student;
-  final VoidCallback onChanged;
+  final StudentModel student;
+  final bool isPresent;
+  final bool isHomeworkDone;
+  final ValueChanged<bool> onPresenceChanged;
+  final ValueChanged<bool> onHomeworkChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +29,7 @@ class StudentAttendanceCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              CircleAvatar(
+              const CircleAvatar(
                 radius: 22,
                 backgroundColor: AppColors.presentBg,
                 child: Icon(Icons.person, color: AppColors.primaryLight),
@@ -61,12 +67,9 @@ class StudentAttendanceCard extends StatelessWidget {
                 child: ToggleChip(
                   label: 'غائب',
                   icon: Icons.block,
-                  selected: !student.present,
+                  selected: !isPresent,
                   selectedColor: AppColors.absent,
-                  onTap: () {
-                    student.present = false;
-                    onChanged();
-                  },
+                  onTap: () => onPresenceChanged(false),
                 ),
               ),
               const SizedBox(width: 8),
@@ -74,12 +77,9 @@ class StudentAttendanceCard extends StatelessWidget {
                 child: ToggleChip(
                   label: 'حاضر',
                   icon: Icons.check_circle_outline,
-                  selected: student.present,
+                  selected: isPresent,
                   selectedColor: AppColors.primary,
-                  onTap: () {
-                    student.present = true;
-                    onChanged();
-                  },
+                  onTap: () => onPresenceChanged(true),
                 ),
               ),
             ],
@@ -99,13 +99,10 @@ class StudentAttendanceCard extends StatelessWidget {
                 child: ToggleChip(
                   label: 'لم يتم',
                   icon: Icons.close,
-                  selected: !student.homeworkDone,
+                  selected: !isHomeworkDone,
                   selectedColor: AppColors.absent,
                   outlined: true,
-                  onTap: () {
-                    student.homeworkDone = false;
-                    onChanged();
-                  },
+                  onTap: () => onHomeworkChanged(false),
                 ),
               ),
               const SizedBox(width: 8),
@@ -113,13 +110,10 @@ class StudentAttendanceCard extends StatelessWidget {
                 child: ToggleChip(
                   label: 'تم',
                   icon: Icons.check,
-                  selected: student.homeworkDone,
+                  selected: isHomeworkDone,
                   selectedColor: AppColors.primaryLight,
                   outlined: true,
-                  onTap: () {
-                    student.homeworkDone = true;
-                    onChanged();
-                  },
+                  onTap: () => onHomeworkChanged(true),
                 ),
               ),
             ],

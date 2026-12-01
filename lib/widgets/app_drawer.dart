@@ -1,35 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:sajilni/model/teacher_model.dart';
 import 'package:sajilni/theme/app_colors.dart';
-
-enum DrawerStyle { dashboard, attendance }
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({
     super.key,
-    required this.style,
     required this.activeIndex,
+    this.teacher,
     this.onItemTap,
   });
 
-  final DrawerStyle style;
   final int activeIndex;
+  final TeacherModel? teacher;
   final ValueChanged<int>? onItemTap;
 
   @override
   Widget build(BuildContext context) {
-    final items = style == DrawerStyle.dashboard
-        ? const [
-            ('الرئيسية', Icons.dashboard_rounded),
-            ('المجموعات', Icons.groups_rounded),
-            ('التقارير', Icons.bar_chart_rounded),
-            ('الملف الشخصي', Icons.person_rounded),
-          ]
-        : const [
-            ('لوحة القيادة', Icons.dashboard_rounded),
-            ('الحضور', Icons.calendar_month_rounded),
-            ('الأداء', Icons.trending_up_rounded),
-            ('الإعدادات', Icons.settings_rounded),
-          ];
+    const items = [
+      ('الرئيسية', Icons.dashboard_rounded),
+      ('المجموعات', Icons.groups_rounded),
+      ('التقارير', Icons.bar_chart_rounded),
+      ('الملف الشخصي', Icons.person_rounded),
+    ];
+
+    final teacherName = (teacher?.fullName.trim().isNotEmpty ?? false)
+        ? teacher!.fullName.trim()
+        : 'المعلم';
+    final teacherEmail = teacher?.email ?? '';
+    final initial = teacherName.characters.first;
 
     return Drawer(
       child: Column(
@@ -40,78 +38,41 @@ class AppDrawer extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (style == DrawerStyle.dashboard) ...[
-                  Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Text(
-                      'م',
-                      style: TextStyle(
-                        color: AppColors.primaryDark,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
+                Container(
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'المسؤول',
-                    style: TextStyle(
-                      color: AppColors.primaryLight,
-                      fontSize: 20,
+                  child: Text(
+                    initial,
+                    style: const TextStyle(
+                      color: AppColors.primaryDark,
                       fontWeight: FontWeight.bold,
+                      fontSize: 16,
                     ),
                   ),
-                  const Text(
-                    'مكتب المدير',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  teacherName,
+                  style: const TextStyle(
+                    color: AppColors.primaryLight,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                   ),
-                ] else ...[
-                  const Text(
-                    'إدارة التعليم',
-                    style: TextStyle(
-                      color: AppColors.primaryLight,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
+                ),
+                if (teacherEmail.isNotEmpty)
+                  Text(
+                    teacherEmail,
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: const [
-                          Text(
-                            'مستخدم مسؤول',
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            'مكتب المدير',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 12),
-                      CircleAvatar(
-                        radius: 20,
-                        backgroundColor: AppColors.presentBg,
-                        child: Icon(Icons.person, color: AppColors.primaryLight),
-                      ),
-                    ],
-                  ),
-                ],
               ],
             ),
           ),
@@ -132,14 +93,18 @@ class AppDrawer extends StatelessWidget {
                     tileColor: selected ? AppColors.primary : null,
                     leading: Icon(
                       icon,
-                      color: selected ? AppColors.primaryDark : AppColors.textSecondary,
+                      color: selected
+                          ? AppColors.primaryDark
+                          : AppColors.textSecondary,
                       size: 20,
                     ),
                     title: Text(
                       label,
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: selected ? AppColors.primaryDark : AppColors.textSecondary,
+                        color: selected
+                            ? AppColors.primaryDark
+                            : AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -156,7 +121,7 @@ class AppDrawer extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.all(16),
             child: Text(
-              'v1.2.0',
+              'سجلني | Sajilni • v1.0.0',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),

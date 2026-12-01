@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:sajilni/core/utils/responsive.dart';
 import 'package:sajilni/theme/app_colors.dart';
 
 class ToggleChip extends StatelessWidget {
@@ -22,6 +22,7 @@ class ToggleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = Responsive.isCompact(context);
     final bg = selected
         ? (outlined ? selectedColor.withValues(alpha: 0.15) : selectedColor)
         : AppColors.cardSolid;
@@ -33,7 +34,10 @@ class ToggleChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: EdgeInsets.symmetric(
+          vertical: compact ? 9 : 10,
+          horizontal: 8,
+        ),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(8),
@@ -44,11 +48,19 @@ class ToggleChip extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 16, color: fg),
+            Icon(icon, size: compact ? 15 : 16, color: fg),
             const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(color: fg, fontWeight: FontWeight.w600),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: compact ? 13 : 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ],
         ),

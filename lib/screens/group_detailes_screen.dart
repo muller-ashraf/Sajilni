@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sajilni/core/const_widget/app_error.dart';
 import 'package:sajilni/core/const_widget/app_loading.dart';
+import 'package:sajilni/core/utils/responsive.dart';
 import 'package:sajilni/cubit/students/group_students_cubit.dart';
 import 'package:sajilni/model/student_model.dart';
 import 'package:sajilni/theme/app_colors.dart';
@@ -54,7 +55,14 @@ class _GroupDetailsView extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('حذف الطالب'),
-        content: Text('هل أنت متأكد من حذف الطالب "${student.name}"؟'),
+        content: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: Responsive.dialogMaxWidth(ctx),
+          ),
+          child: SingleChildScrollView(
+            child: Text('هل أنت متأكد من حذف الطالب "${student.name}"؟'),
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -81,14 +89,19 @@ class _GroupDetailsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = Responsive.isCompact(context);
+    final hPad = Responsive.horizontalPadding(context);
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xCC0E1511),
-        title: const Text(
+        title: Text(
           'تفاصيل المجموعة',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: AppColors.primaryLight,
-            fontSize: 18,
+            fontSize: compact ? 16 : 18,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -119,59 +132,72 @@ class _GroupDetailsView extends StatelessWidget {
           return RefreshIndicator(
             color: AppColors.primary,
             onRefresh: () => context.read<GroupStudentsCubit>().loadStudents(),
-            child: ListView(
+            child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
-              children: [
-                Column(
+              padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 88),
+              child: ResponsiveContent(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       groupName,
-                      style: const TextStyle(
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
                         color: AppColors.primary,
-                        fontSize: 30,
+                        fontSize: compact ? 22 : 28,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    const SizedBox(height: 4),
                     Text(
                       'العدد : ${students.length}',
-                      style: const TextStyle(
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
                         color: AppColors.textSecondary,
-                        fontSize: 20,
+                        fontSize: compact ? 16 : 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    if (students.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 48),
+                        child: Center(
+                          child: Text(
+                            'لا يوجد طلاب في هذه المجموعة',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      ResponsiveGrid(
+                        spacing: 12,
+                        runSpacing: 12,
+                        mobileColumns: 1,
+                        tabletColumns: 2,
+                        largeColumns: 3,
+                        children: students
+                            .map(
+                              (student) => StudentInfo(
+                                studentData: student,
+                                onEdit: () => _showStudentDialog(
+                                  context,
+                                  existing: student,
+                                ),
+                                onDelete: () =>
+                                    _confirmDeleteStudent(context, student),
+                              ),
+                            )
+                            .toList(),
+                      ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                if (students.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: Center(
-                      child: Text(
-                        'لا يوجد طلاب في هذه المجموعة',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  ...students.map(
-                    (student) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: StudentInfo(
-                        studentData: student,
-                        onEdit: () =>
-                            _showStudentDialog(context, existing: student),
-                        onDelete: () =>
-                            _confirmDeleteStudent(context, student),
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ),
           );
         },
@@ -194,34 +220,40 @@ class StudentInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = Responsive.isCompact(context);
+    final avatarSize = compact ? 50.0 : 60.0;
+
     return GlassCard(
       accentBorder: AppColors.primary,
       accentWidth: 4,
+      padding: EdgeInsets.all(compact ? 12 : 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 64,
-            height: 64,
+            width: avatarSize,
+            height: avatarSize,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.primaryLight, width: 2),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.person,
-              size: 34,
+              size: compact ? 28 : 34,
               color: AppColors.primaryLight,
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: compact ? 10 : 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   studentData.name,
-                  style: const TextStyle(
-                    fontSize: 18,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: compact ? 16 : 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -234,11 +266,15 @@ class StudentInfo extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      (studentData.mobile?.isNotEmpty ?? false)
-                          ? studentData.mobile!
-                          : 'غير محدد',
-                      style: const TextStyle(color: AppColors.textSecondary),
+                    Expanded(
+                      child: Text(
+                        (studentData.mobile?.isNotEmpty ?? false)
+                            ? studentData.mobile!
+                            : 'غير محدد',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.textSecondary),
+                      ),
                     ),
                   ],
                 ),
@@ -251,11 +287,15 @@ class StudentInfo extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      (studentData.location?.isNotEmpty ?? false)
-                          ? studentData.location!
-                          : 'غير محدد',
-                      style: const TextStyle(color: AppColors.textSecondary),
+                    Expanded(
+                      child: Text(
+                        (studentData.location?.isNotEmpty ?? false)
+                            ? studentData.location!
+                            : 'غير محدد',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.textSecondary),
+                      ),
                     ),
                   ],
                 ),
@@ -384,42 +424,50 @@ class _StudentFormDialogState extends State<_StudentFormDialog> {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(_isEdit ? 'تعديل بيانات الطالب' : 'إضافة طالب'),
-      content: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _nameController,
-                autofocus: true,
-                decoration: const InputDecoration(hintText: 'اسم الطالب'),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'يرجى إدخال اسم الطالب';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _mobileController,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(hintText: 'رقم الهاتف'),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _locationController,
-                decoration: const InputDecoration(hintText: 'المكان'),
-              ),
-              if (_errorText != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  _errorText!,
-                  style: const TextStyle(color: AppColors.absent, fontSize: 13),
+      content: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: Responsive.dialogMaxWidth(context),
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: _nameController,
+                  autofocus: true,
+                  decoration: const InputDecoration(hintText: 'اسم الطالب'),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'يرجى إدخال اسم الطالب';
+                    }
+                    return null;
+                  },
                 ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _mobileController,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(hintText: 'رقم الهاتف'),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _locationController,
+                  decoration: const InputDecoration(hintText: 'المكان'),
+                ),
+                if (_errorText != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    _errorText!,
+                    style: const TextStyle(
+                      color: AppColors.absent,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

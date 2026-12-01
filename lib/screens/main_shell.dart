@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sajilni/core/utils/responsive.dart';
 import 'package:sajilni/cubit/cubit/group_details_cubit.dart';
 import 'package:sajilni/cubit/reports/reports_cubit.dart';
 import 'package:sajilni/model/teacher_model.dart';
@@ -142,6 +143,9 @@ class ScreenScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = MainShellScope.maybeOf(context);
     final effectiveTeacher = teacher ?? scope?.teacher;
+    final compact = Responsive.isCompact(context);
+    final hPad = Responsive.horizontalPadding(context);
+    final maxW = Responsive.contentMaxWidth(context);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -165,13 +169,16 @@ class ScreenScaffold extends StatelessWidget {
                     onPressed: () => Scaffold.of(ctx).openDrawer(),
                   ),
                 ),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.primaryLight,
-                  fontSize: 22,
+                  fontSize: compact ? 18 : 22,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -185,13 +192,25 @@ class ScreenScaffold extends StatelessWidget {
           Positioned.fill(
             child: Padding(
               padding: EdgeInsets.only(
-                bottom: floatingAction != null ? 72 : bottomPadding,
+                bottom: floatingAction != null ? 84 : bottomPadding,
               ),
               child: body,
             ),
           ),
           if (floatingAction != null)
-            Positioned(left: 16, right: 16, bottom: 16, child: floatingAction!),
+            Positioned(
+              left: hPad,
+              right: hPad,
+              bottom: 12,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: maxW.isFinite ? maxW : double.infinity,
+                  ),
+                  child: floatingAction!,
+                ),
+              ),
+            ),
         ],
       ),
     );

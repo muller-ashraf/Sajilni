@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sajilni/core/const_widget/app_error.dart';
 import 'package:sajilni/core/const_widget/app_loading.dart';
+import 'package:sajilni/core/utils/responsive.dart';
 import 'package:sajilni/cubit/cubit/group_details_cubit.dart';
 import 'package:sajilni/screens/main_shell.dart';
 import 'package:sajilni/theme/app_colors.dart';
@@ -21,6 +22,9 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = Responsive.isCompact(context);
+    final hPad = Responsive.horizontalPadding(context);
+
     return ScreenScaffold(
       title: 'سجلني | Sajilni',
       drawerActiveIndex: 0,
@@ -48,93 +52,97 @@ class HomeScreen extends StatelessWidget {
         onRefresh: () => context.read<GroupDetailsCubit>().getGroupDetails(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              const Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'صباح الخير،',
-                  style: TextStyle(color: AppColors.textSecondary),
+          padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 16),
+          child: ResponsiveContent(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'صباح الخير،',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ),
-              ),
-              const Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'أهلاً بك مجدداً',
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'أهلاً بك مجدداً',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: compact ? 22 : 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                SizedBox(height: compact ? 16 : 20),
+                PrimaryButton(
+                  label: 'إضافة مجموعة جديدة',
+                  color: AppColors.primary,
+                  icon: Icons.add_rounded,
+                  onPressed: () => _showAddGroupDialog(context),
+                ),
+                SizedBox(height: compact ? 20 : 24),
+                const Text(
+                  'المجموعات المسجلة',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.textPrimary,
-                    fontSize: 28,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              PrimaryButton(
-                label: 'إضافة مجموعة جديدة',
-                color: AppColors.primary,
-                icon: Icons.add_rounded,
-                onPressed: () => _showAddGroupDialog(context),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                'المجموعات المسجلة',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              BlocBuilder<GroupDetailsCubit, GroupDetailsState>(
-                builder: (context, state) {
-                  if (state is GroupDetailsLoading) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: AppLoading(),
-                    );
-                  }
-
-                  if (state is GroupDetailsError) {
-                    return AppErrorWidget(
-                      message: state.message,
-                      onRetry: () {
-                        context.read<GroupDetailsCubit>().getGroupDetails();
-                      },
-                    );
-                  }
-
-                  if (state is GroupDetailsLoaded) {
-                    final groups = state.group;
-
-                    if (groups.isEmpty) {
+                const SizedBox(height: 12),
+                BlocBuilder<GroupDetailsCubit, GroupDetailsState>(
+                  builder: (context, state) {
+                    if (state is GroupDetailsLoading) {
                       return const Padding(
                         padding: EdgeInsets.symmetric(vertical: 32),
-                        child: Center(
-                          child: Text(
-                            'لا توجد مجموعات حتى الآن',
-                            style: TextStyle(color: AppColors.textSecondary),
-                          ),
-                        ),
+                        child: AppLoading(),
                       );
                     }
 
-                    return ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 12),
-                      itemCount: groups.length,
-                      itemBuilder: (context, index) {
-                        return GroupCard(group: groups[index]);
-                      },
-                    );
-                  }
+                    if (state is GroupDetailsError) {
+                      return AppErrorWidget(
+                        message: state.message,
+                        onRetry: () {
+                          context.read<GroupDetailsCubit>().getGroupDetails();
+                        },
+                      );
+                    }
 
-                  return const SizedBox.shrink();
-                },
-              ),
-            ],
+                    if (state is GroupDetailsLoaded) {
+                      final groups = state.group;
+
+                      if (groups.isEmpty) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 32),
+                          child: Center(
+                            child: Text(
+                              'لا توجد مجموعات حتى الآن',
+                              style: TextStyle(color: AppColors.textSecondary),
+                            ),
+                          ),
+                        );
+                      }
+
+                      return ResponsiveGrid(
+                        spacing: 12,
+                        runSpacing: 12,
+                        mobileColumns: 1,
+                        tabletColumns: 2,
+                        largeColumns: 3,
+                        children: groups
+                            .map((group) => GroupCard(group: group))
+                            .toList(),
+                      );
+                    }
+
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -189,30 +197,40 @@ class _AddGroupDialogState extends State<_AddGroupDialog> {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: const Text('إضافة مجموعة جديدة'),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              controller: _controller,
-              autofocus: true,
-              decoration: const InputDecoration(hintText: 'اسم المجموعة'),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'يرجى إدخال اسم المجموعة';
-                }
-                return null;
-              },
+      content: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: Responsive.dialogMaxWidth(context),
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: _controller,
+                  autofocus: true,
+                  decoration: const InputDecoration(hintText: 'اسم المجموعة'),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'يرجى إدخال اسم المجموعة';
+                    }
+                    return null;
+                  },
+                ),
+                if (_errorText != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    _errorText!,
+                    style: const TextStyle(
+                      color: AppColors.absent,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ],
             ),
-            if (_errorText != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                _errorText!,
-                style: const TextStyle(color: AppColors.absent, fontSize: 13),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
       actions: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sajilni/core/utils/responsive.dart';
 import 'package:sajilni/model/groups_model.dart';
 import 'package:sajilni/theme/app_colors.dart';
 import 'package:sajilni/widgets/glass_card.dart';
@@ -17,6 +18,8 @@ class PopMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = Responsive.isCompact(context);
+
     return PopupMenuButton<GroupModel>(
       enabled: groups.isNotEmpty,
       onSelected: onChanged,
@@ -36,11 +39,15 @@ class PopMenuButton extends StatelessWidget {
                   color: AppColors.primary,
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  group.name,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
+                Expanded(
+                  child: Text(
+                    group.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -49,31 +56,35 @@ class PopMenuButton extends StatelessWidget {
         }).toList();
       },
       child: GlassCard(
-        child: SizedBox(
-          height: 50,
-          child: Stack(
-            alignment: Alignment.center,
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 12 : 16,
+          vertical: compact ? 10 : 12,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 42),
+          child: Row(
             children: [
-              Center(
+              const SizedBox(width: 24),
+              Expanded(
                 child: Text(
                   groups.isEmpty
                       ? 'لا توجد مجموعات مسجلة'
                       : (selectedGroup?.name ?? 'اختار اسم المجموعة'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: selectedGroup == null
                         ? AppColors.textSecondary
                         : AppColors.textPrimary,
-                    fontSize: 15,
+                    fontSize: compact ? 14 : 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: EdgeInsets.only(left: 12),
-                  child: Icon(Icons.keyboard_arrow_down_rounded),
-                ),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: AppColors.textSecondary,
               ),
             ],
           ),

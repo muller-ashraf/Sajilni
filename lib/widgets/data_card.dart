@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:sajilni/core/utils/responsive.dart';
 import 'package:sajilni/theme/app_colors.dart';
 import 'package:sajilni/widgets/glass_card.dart';
 
@@ -55,14 +56,15 @@ class _DateCardState extends State<DateCard> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = Responsive.isCompact(context);
     final formattedDate = DateFormat('d MMMM yyyy', 'ar').format(selectedDate);
     final dayName = DateFormat('EEEE', 'ar').format(selectedDate);
 
     return InkWell(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(12),
       onTap: _pickDate,
       child: GlassCard(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(compact ? 12 : 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -70,30 +72,40 @@ class _DateCardState extends State<DateCard> {
               'التاريخ المختار',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Icon(Icons.expand_more, color: AppColors.textSecondary),
-                Column(
-                  spacing: 10,
-                  children: [
-                    Text(
-                      formattedDate,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    spacing: 6,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          formattedDate,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: compact ? 17 : 20,
+                          ),
+                        ),
                       ),
-                    ),
-                    Text(
-                      dayName,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 16,
+                      Text(
+                        dayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: compact ? 14 : 16,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 const Icon(Icons.calendar_month, color: AppColors.primaryLight),
               ],
             ),

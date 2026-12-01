@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sajilni/core/utils/responsive.dart';
 import 'package:sajilni/cubit/cubit/group_details_cubit.dart';
 import 'package:sajilni/model/groups_model.dart';
 import 'package:sajilni/screens/group_detailes_screen.dart';
@@ -35,8 +36,15 @@ class GroupCard extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('حذف المجموعة'),
-        content: Text(
-          'هل أنت متأكد من حذف "${group.name}"؟ سيتم حذف جميع الطلاب وسجلات الحضور والواجبات المرتبطة بها.',
+        content: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: Responsive.dialogMaxWidth(ctx),
+          ),
+          child: SingleChildScrollView(
+            child: Text(
+              'هل أنت متأكد من حذف "${group.name}"؟ سيتم حذف جميع الطلاب وسجلات الحضور والواجبات المرتبطة بها.',
+            ),
+          ),
         ),
         actions: [
           TextButton(
@@ -64,7 +72,8 @@ class GroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
       onTap: () {
         Navigator.push(
           context,
@@ -88,6 +97,8 @@ class GroupCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     group.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -134,6 +145,8 @@ class GroupCard extends StatelessWidget {
             const SizedBox(height: 8),
             const Text(
               'اضغط لعرض وإدارة الطلاب',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -176,18 +189,25 @@ class _EditGroupDialogState extends State<_EditGroupDialog> {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: const Text('تعديل اسم المجموعة'),
-      content: Form(
-        key: _formKey,
-        child: TextFormField(
-          controller: _controller,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'اسم المجموعة'),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return 'يرجى إدخال اسم المجموعة';
-            }
-            return null;
-          },
+      content: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: Responsive.dialogMaxWidth(context),
+        ),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: TextFormField(
+              controller: _controller,
+              autofocus: true,
+              decoration: const InputDecoration(hintText: 'اسم المجموعة'),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'يرجى إدخال اسم المجموعة';
+                }
+                return null;
+              },
+            ),
+          ),
         ),
       ),
       actions: [

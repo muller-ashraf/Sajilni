@@ -16,10 +16,12 @@ class AppErrorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.all(20),
-        padding: const EdgeInsets.all(24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Container(
+          width: double.infinity,
+          margin: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: AppColors.cardSolid,
           borderRadius: BorderRadius.circular(24),
@@ -90,6 +92,7 @@ class AppErrorWidget extends StatelessWidget {
             ],
           ],
         ),
+      ),
       ),
     );
   }

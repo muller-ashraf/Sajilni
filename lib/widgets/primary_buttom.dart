@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sajilni/core/utils/responsive.dart';
 import 'package:sajilni/theme/app_colors.dart';
 
 class PrimaryButton extends StatelessWidget {
@@ -7,29 +8,43 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onPressed,
-    required this.color ,
+    required this.color,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback onPressed;
-  final Color color ;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
+    final compact = Responsive.isCompact(context);
+
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon, color: AppColors.primaryDark),
+        icon: Icon(
+          icon,
+          color: AppColors.primaryDark,
+          size: compact ? 18 : 20,
+        ),
         label: Text(
           label,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: compact ? 14.5 : 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           foregroundColor: AppColors.primaryDark,
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: EdgeInsets.symmetric(
+            vertical: compact ? 13 : 16,
+            horizontal: 14,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sajilni/core/utils/responsive.dart';
 import 'package:sajilni/theme/app_colors.dart';
 
 enum AppTab { home, groups, reports, profile }
@@ -15,6 +16,8 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = Responsive.isCompact(context);
+
     return Container(
       decoration: const BoxDecoration(
         color: Color(0xCC0E1511),
@@ -22,36 +25,53 @@ class AppBottomNav extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _NavItem(
-                icon: Icons.home_rounded,
-                label: 'الرئيسية',
-                selected: current == AppTab.home,
-                onTap: () => onChanged(AppTab.home),
-              ),
-              _NavItem(
-                icon: Icons.groups_rounded,
-                label: 'تسجيل الحضور',
-                selected: current == AppTab.groups,
-                onTap: () => onChanged(AppTab.groups),
-              ),
-              _NavItem(
-                icon: Icons.bar_chart_rounded,
-                label: 'التقارير',
-                selected: current == AppTab.reports,
-                onTap: () => onChanged(AppTab.reports),
-              ),
-              _NavItem(
-                icon: Icons.person_rounded,
-                label: 'الملف الشخصي',
-                selected: current == AppTab.profile,
-                onTap: () => onChanged(AppTab.profile),
-              ),
-            ],
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: 60,
+              maxWidth: 680,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _NavItem(
+                    icon: Icons.home_rounded,
+                    label: 'الرئيسية',
+                    selected: current == AppTab.home,
+                    compact: compact,
+                    onTap: () => onChanged(AppTab.home),
+                  ),
+                ),
+                Expanded(
+                  child: _NavItem(
+                    icon: Icons.groups_rounded,
+                    label: 'تسجيل الحضور',
+                    selected: current == AppTab.groups,
+                    compact: compact,
+                    onTap: () => onChanged(AppTab.groups),
+                  ),
+                ),
+                Expanded(
+                  child: _NavItem(
+                    icon: Icons.bar_chart_rounded,
+                    label: 'التقارير',
+                    selected: current == AppTab.reports,
+                    compact: compact,
+                    onTap: () => onChanged(AppTab.reports),
+                  ),
+                ),
+                Expanded(
+                  child: _NavItem(
+                    icon: Icons.person_rounded,
+                    label: 'الملف الشخصي',
+                    selected: current == AppTab.profile,
+                    compact: compact,
+                    onTap: () => onChanged(AppTab.profile),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -64,12 +84,14 @@ class _NavItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.selected,
+    required this.compact,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
+  final bool compact;
   final VoidCallback onTap;
 
   @override
@@ -81,23 +103,30 @@ class _NavItem extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 2 : 6,
+            vertical: 6,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 20, color: color),
+              Icon(icon, size: compact ? 19 : 20, color: color),
               const SizedBox(height: 2),
               Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: color,
-                  fontSize: 13,
+                  fontSize: compact ? 11 : 12.5,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
+              const SizedBox(height: 2),
               SizedBox(
-                height: 6,
+                height: 4,
                 child: selected
                     ? Container(
                         width: 4,

@@ -15,6 +15,9 @@ class MiniProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final safeValue =
+        (value.isNaN || value.isInfinite) ? 0.0 : value.clamp(0.0, 1.0);
+
     return SizedBox(
       width: width,
       height: 6,
@@ -24,7 +27,7 @@ class MiniProgressBar extends StatelessWidget {
           children: [
             const ColoredBox(color: AppColors.borderMuted),
             FractionallySizedBox(
-              widthFactor: value.clamp(0, 1),
+              widthFactor: safeValue,
               child: ColoredBox(color: color),
             ),
           ],

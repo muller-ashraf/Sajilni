@@ -1,84 +1,84 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sajilni/cubit/attendance/attendance_cubit.dart';
-import 'package:sajilni/cubit/reports/reports_cubit.dart';
-import 'package:sajilni/model/attendance_model.dart';
-import 'package:sajilni/model/groups_model.dart';
-import 'package:sajilni/model/homework_model.dart';
-import 'package:sajilni/model/student_model.dart';
-import 'package:sajilni/repositories/attendance_repository.dart';
-import 'package:sajilni/repositories/group_repository.dart';
-import 'package:sajilni/repositories/homework_repository.dart';
-import 'package:sajilni/repositories/student_repository.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:sajilni/core/utils/date_formatter.dart';
+import 'package:sajilni/features/attendance/data/models/attendance_model.dart';
+import 'package:sajilni/features/attendance/data/models/homework_model.dart';
+import 'package:sajilni/features/attendance/domain/entities/attendance_record.dart';
+import 'package:sajilni/features/attendance/domain/entities/homework_record.dart';
+import 'package:sajilni/features/attendance/domain/repositories/attendance_repository.dart';
+import 'package:sajilni/features/attendance/domain/repositories/homework_repository.dart';
+import 'package:sajilni/features/attendance/domain/usecases/load_group_attendance_usecase.dart';
+import 'package:sajilni/features/attendance/domain/usecases/save_daily_attendance_usecase.dart';
+import 'package:sajilni/features/attendance/presentation/cubit/attendance_cubit.dart';
+import 'package:sajilni/features/groups/domain/entities/group.dart';
+import 'package:sajilni/features/groups/domain/repositories/group_repository.dart';
+import 'package:sajilni/features/reports/domain/usecases/get_reports_summary_usecase.dart';
+import 'package:sajilni/features/reports/presentation/cubit/reports_cubit.dart';
+import 'package:sajilni/features/students/data/models/student_model.dart';
+import 'package:sajilni/features/students/domain/entities/student.dart';
+import 'package:sajilni/features/students/domain/repositories/student_repository.dart';
 
 class _FakeGroupRepo implements GroupRepository {
   @override
-  SupabaseClient get supabaseClient => throw UnimplementedError();
-
-  @override
-  Future<List<GroupModel>> getGroups() async => [
-        GroupModel(id: 1, name: 'المجموعة الأولى', teacherId: 't-1'),
+  Future<List<Group>> getGroups() async => const [
+        Group(id: 1, name: 'المجموعة الأولى', teacherId: 't-1'),
       ];
 
   @override
-  Future<GroupModel> addGroup(String name) async =>
-      GroupModel(id: 2, name: name, teacherId: 't-1');
+  Future<Group> addGroup(String name) async =>
+      Group(id: 2, name: name, teacherId: 't-1');
 
   @override
   Future<void> deleteGroup(int groupId) async {}
 
   @override
-  Future<GroupModel> updateGroup({
+  Future<Group> updateGroup({
     required int groupId,
     required String name,
   }) async =>
-      GroupModel(id: groupId, name: name, teacherId: 't-1');
+      Group(id: groupId, name: name, teacherId: 't-1');
 }
 
 class _FakeStudentRepo implements StudentRepository {
-  @override
-  SupabaseClient get supabase => throw UnimplementedError();
-
-  final students = [
-    StudentModel(id: 10, name: 'أحمد علي', groupId: 1, mobile: '0111'),
-    StudentModel(id: 11, name: 'مريم طارق', groupId: 1),
+  final students = const [
+    Student(id: 10, name: 'أحمد علي', groupId: 1, mobile: '0111'),
+    Student(id: 11, name: 'مريم طارق', groupId: 1),
   ];
 
   @override
-  Future<List<StudentModel>> getAllStudents() async => students;
+  Future<List<Student>> getAllStudents() async => students;
 
   @override
-  Future<List<StudentModel>> getStudentsByGroup(int groupId) async =>
+  Future<List<Student>> getStudentsByGroup(int groupId) async =>
       students.where((s) => s.groupId == groupId).toList();
 
   @override
-  Future<StudentModel> addStudent({
+  Future<Student> addStudent({
     required String name,
     String? mobile,
     String? location,
     required int groupId,
   }) async =>
-      StudentModel(id: 12, name: name, groupId: groupId);
+      Student(id: 12, name: name, groupId: groupId);
 
   @override
   Future<void> deleteStudent(int studentId) async {}
 
   @override
-  Future<StudentModel> updateStudent({
+  Future<Student> updateStudent({
     required int studentId,
     required String name,
     String? mobile,
     String? location,
   }) async =>
-      StudentModel(id: studentId, name: name, groupId: 1);
+      Student(id: studentId, name: name, groupId: 1);
 }
 
 class _FakeAttendanceRepo implements AttendanceRepository {
   Map<int, bool> lastSaved = {};
 
   @override
-  Future<List<AttendanceModel>> getAllAttendance({int? groupId}) async => [
-        AttendanceModel(
+  Future<List<AttendanceRecord>> getAllAttendance({int? groupId}) async => [
+        AttendanceRecord(
           groupId: 1,
           studentId: 10,
           recordDate: DateTime(2026, 11, 20),
@@ -87,12 +87,12 @@ class _FakeAttendanceRepo implements AttendanceRepository {
       ];
 
   @override
-  Future<List<AttendanceModel>> getAttendanceByGroupAndDate({
+  Future<List<AttendanceRecord>> getAttendanceByGroupAndDate({
     required int groupId,
     required DateTime date,
   }) async =>
       [
-        AttendanceModel(
+        AttendanceRecord(
           groupId: groupId,
           studentId: 10,
           recordDate: date,
@@ -101,7 +101,7 @@ class _FakeAttendanceRepo implements AttendanceRepository {
       ];
 
   @override
-  Future<List<AttendanceModel>> getAttendanceByStudent(int studentId) async =>
+  Future<List<AttendanceRecord>> getAttendanceByStudent(int studentId) async =>
       [];
 
   @override
@@ -118,8 +118,8 @@ class _FakeHomeworkRepo implements HomeworkRepository {
   Map<int, bool> lastSaved = {};
 
   @override
-  Future<List<HomeworkModel>> getAllHomework({int? groupId}) async => [
-        HomeworkModel(
+  Future<List<HomeworkRecord>> getAllHomework({int? groupId}) async => [
+        HomeworkRecord(
           groupId: 1,
           studentId: 10,
           recordDate: DateTime(2026, 11, 20),
@@ -128,12 +128,12 @@ class _FakeHomeworkRepo implements HomeworkRepository {
       ];
 
   @override
-  Future<List<HomeworkModel>> getHomeworkByGroupAndDate({
+  Future<List<HomeworkRecord>> getHomeworkByGroupAndDate({
     required int groupId,
     required DateTime date,
   }) async =>
       [
-        HomeworkModel(
+        HomeworkRecord(
           groupId: groupId,
           studentId: 10,
           recordDate: date,
@@ -142,7 +142,7 @@ class _FakeHomeworkRepo implements HomeworkRepository {
       ];
 
   @override
-  Future<List<HomeworkModel>> getHomeworkByStudent(int studentId) async => [];
+  Future<List<HomeworkRecord>> getHomeworkByStudent(int studentId) async => [];
 
   @override
   Future<void> saveGroupHomework({
@@ -155,7 +155,7 @@ class _FakeHomeworkRepo implements HomeworkRepository {
 }
 
 void main() {
-  group('Models serialization', () {
+  group('Models & DateFormatter', () {
     test('StudentModel.toJson uses phone key matching Supabase schema', () {
       final student = StudentModel.fromJson({
         'id': 1,
@@ -170,12 +170,28 @@ void main() {
       expect(json['phone'], '0123456789');
       expect(json.containsKey('mobile'), isFalse);
       expect(json['teacher_id'], 'uuid-1');
+      expect(student.toEntity().name, 'علي');
     });
 
-    test('AttendanceModel & HomeworkModel formatDate pads YYYY-MM-DD', () {
+    test('DateFormatter & models format YYYY-MM-DD', () {
       final date = DateTime(2026, 3, 5);
-      expect(AttendanceModel.formatDate(date), '2026-03-05');
-      expect(HomeworkModel.formatDate(date), '2026-03-05');
+      expect(DateFormatter.toIsoDate(date), '2026-03-05');
+
+      final att = AttendanceModel(
+        groupId: 1,
+        studentId: 2,
+        recordDate: date,
+        isPresent: true,
+      );
+      final hw = HomeworkModel(
+        groupId: 1,
+        studentId: 2,
+        recordDate: date,
+        isDone: false,
+      );
+
+      expect(att.toUpsertJson()['record_date'], '2026-03-05');
+      expect(hw.toUpsertJson()['record_date'], '2026-03-05');
     });
   });
 
@@ -184,13 +200,21 @@ void main() {
         () async {
       final attRepo = _FakeAttendanceRepo();
       final hwRepo = _FakeHomeworkRepo();
+      final studentRepo = _FakeStudentRepo();
+
       final cubit = AttendanceCubit(
-        studentRepository: _FakeStudentRepo(),
-        attendanceRepository: attRepo,
-        homeworkRepository: hwRepo,
+        loadGroupAttendance: LoadGroupAttendanceUseCase(
+          studentRepository: studentRepo,
+          attendanceRepository: attRepo,
+          homeworkRepository: hwRepo,
+        ),
+        saveDailyAttendance: SaveDailyAttendanceUseCase(
+          attendanceRepository: attRepo,
+          homeworkRepository: hwRepo,
+        ),
       );
 
-      final group = GroupModel(id: 1, name: 'المجموعة الأولى');
+      const group = Group(id: 1, name: 'المجموعة الأولى');
       final date = DateTime(2026, 11, 20);
       await cubit.loadGroupDate(group: group, date: date);
 
@@ -217,20 +241,20 @@ void main() {
     test('computes averages safely including students with 0 records',
         () async {
       final cubit = ReportsCubit(
-        groupRepository: _FakeGroupRepo(),
-        studentRepository: _FakeStudentRepo(),
-        attendanceRepository: _FakeAttendanceRepo(),
-        homeworkRepository: _FakeHomeworkRepo(),
+        getReportsSummary: GetReportsSummaryUseCase(
+          groupRepository: _FakeGroupRepo(),
+          studentRepository: _FakeStudentRepo(),
+          attendanceRepository: _FakeAttendanceRepo(),
+          homeworkRepository: _FakeHomeworkRepo(),
+        ),
       );
 
       await cubit.loadReports();
       final loaded = cubit.state as ReportsLoaded;
 
       expect(loaded.allReports.length, 2);
-      // Student 10: 1/1 attendance, 0/1 homework
       expect(loaded.allReports[0].attendancePercent, 100);
       expect(loaded.allReports[0].homeworkPercent, 0);
-      // Student 11: 0/0 -> safe 0% without NaN
       expect(loaded.allReports[1].attendanceRate, 0.0);
       expect(loaded.allReports[1].attendancePercent, 0);
 

@@ -154,7 +154,7 @@ class _ReportBuilder {
 
     void flush() {
       if (buffer.isEmpty || currentIsLatin == null) return;
-      runs.add(_Run(buffer.toString(), isLatin: currentIsLatin!));
+      runs.add(_Run(buffer.toString(), isLatin: currentIsLatin));
       buffer.clear();
     }
 
